@@ -135,17 +135,20 @@ function SiteImageCard({slot}) {
     );
 }
 
-function SiteImages() {
+// embedded: "Sayt ma'lumotlari" sahifasidagi tab ichida sarlavhasiz ko'rsatiladi
+function SiteImages({embedded = false}) {
     const {data, isLoading, isError} = useQuery({queryKey: ["site-images"], queryFn: GetSiteImages});
 
     return (
         <div className="space-y-6">
-            <div>
-                <h2 className="text-2xl font-bold text-gray-800">Sayt fonlari</h2>
-                <p className="text-gray-500 mt-1">
-                    Saytdagi fon rasmlari. Karusel slaydlarining o'z rasmlari "Karusel" bo'limida o'zgartiriladi.
-                </p>
-            </div>
+            {!embedded && (
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-800">Sayt fonlari</h2>
+                    <p className="text-gray-500 mt-1">
+                        Saytdagi fon rasmlari. Karusel slaydlarining o'z rasmlari "Karusel" bo'limida o'zgartiriladi.
+                    </p>
+                </div>
+            )}
 
             {isLoading && <p className="text-gray-500">Yuklanmoqda...</p>}
             {isError && <p className="text-red-600">Fonlarni yuklab bo'lmadi</p>}

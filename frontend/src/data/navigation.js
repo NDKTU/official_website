@@ -8,7 +8,7 @@ import {
   Newspaper,
   BookOpen,
   Images,
-  Wallpaper,
+  Settings2,
 } from "lucide-react";
 
 export const navigation = [
@@ -64,10 +64,10 @@ export const navigation = [
     match: "carousel",
   },
   {
-    label: "Sayt fonlari",
-    path: "/list-site-image",
-    icon: Wallpaper,
-    match: "site-image",
+    label: "Sayt ma'lumotlari",
+    path: "/list-site-setting",
+    icon: Settings2,
+    match: "site-setting",
   },
 ];
 

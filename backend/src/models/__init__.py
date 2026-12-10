@@ -13,6 +13,7 @@ __all__ = (
     "AgencyPage",
     "Carousel",
     "SiteImage",
+    "SiteSetting",
 )
 
 from .category import Category
@@ -29,3 +30,4 @@ from .agency import Agency
 from .agency_page import AgencyPage
 from .carousel import Carousel
 from .site_image import SiteImage
+from .site_setting import SiteSetting

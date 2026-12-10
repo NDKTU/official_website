@@ -35,7 +35,7 @@ import UpdateNews from "./pages/NewsPage/UpdateNews.jsx";
 import CreateCarousel from "./pages/Carousel/CreateCarousel.jsx";
 import ListCarousel from "./pages/Carousel/ListCarousel.jsx";
 import UpdateCarousel from "./pages/Carousel/UpdateCarousel.jsx";
-import SiteImages from "./pages/SiteImages/SiteImages.jsx";
+import SiteSettings from "./pages/SiteSettings/SiteSettings.jsx";
 import CreateFacultyPage from "./pages/FacultyPage/CreateFacultyPage.jsx";
 import ListFacultyPage from "./pages/FacultyPage/ListFacultyPage.jsx";
 import UpdateFacultyPage from "./pages/FacultyPage/UpdateFacultyPage.jsx";
@@ -281,12 +281,17 @@ function App() {
             }
           />
           <Route
-            path="/list-site-image"
+            path="/list-site-setting"
             element={
               <ProtectedRoute>
-                <SiteImages />
+                <SiteSettings />
               </ProtectedRoute>
             }
+          />
+          {/* eski "Sayt fonlari" sahifasi endi "Sayt ma'lumotlari" ichidagi tab */}
+          <Route
+            path="/list-site-image"
+            element={<Navigate to="/list-site-setting?tab=backgrounds" replace />}
           />
           <Route
             path="/create-faculty-page"
