@@ -140,9 +140,9 @@ def score(name: str, title: str, body: str, needles, lang_hit: bool) -> Optional
     return value + (5 if lang_hit else 0)
 
 
-def best_match(row, needle: str, lang: str, fields=('name', 'title', 'text'), html_fields=('text',)):
+def best_match(row, needles, lang: str, fields=('name', 'title', 'text'), html_fields=('text',)):
     """Qator bo'yicha eng yaxshi moslik: avval joriy til, keyin boshqa tillar.
-    Qaytaradi: (ball, nom, sarlavha, toza matn) yoki None."""
+    Qaytaradi: (ball, {maydon: qiymat}, mos kelgan til) yoki None."""
     best = None
     for candidate in (lang,) + tuple(l for l in LANGS if l != lang):
         values = {}
@@ -150,7 +150,7 @@ def best_match(row, needle: str, lang: str, fields=('name', 'title', 'text'), ht
             raw = getattr(row, f'{field}_{candidate}', None) or ''
             values[field] = plain_text(raw) if field in html_fields else raw
         result = score(values.get('name', ''), values.get('title', ''), values.get('text', ''),
-                       needle, candidate == lang)
+                       needles, candidate == lang)
         if result is not None and (best is None or result > best[0]):
             best = (result, values, candidate)
     return best
