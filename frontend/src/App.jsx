@@ -42,6 +42,9 @@ import UpdateFacultyPage from "./pages/FacultyPage/UpdateFacultyPage.jsx";
 import CreateDepartmentPage from "./pages/DepartmentPage/CreateDepartmentPage.jsx";
 import ListDepartmentPage from "./pages/DepartmentPage/ListDepartmentPage.jsx";
 import UpdateDepartmentPage from "./pages/DepartmentPage/UpdateDepartmentPage.jsx";
+import ListCustomPage from "./pages/CustomPage/ListCustomPage.jsx";
+import CreateCustomPage from "./pages/CustomPage/CreateCustomPage.jsx";
+import UpdateCustomPage from "./pages/CustomPage/UpdateCustomPage.jsx";
 
 function ProtectedRoute({ children }) {
   let token;
@@ -277,6 +280,30 @@ function App() {
             element={
               <ProtectedRoute>
                 <UpdateCarousel />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/list-custom-page"
+            element={
+              <ProtectedRoute>
+                <ListCustomPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/create-custom-page"
+            element={
+              <ProtectedRoute>
+                <CreateCustomPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/update-custom-page/:pageId"
+            element={
+              <ProtectedRoute>
+                <UpdateCustomPage />
               </ProtectedRoute>
             }
           />

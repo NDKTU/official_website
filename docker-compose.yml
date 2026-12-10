@@ -41,6 +41,8 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-/v1}
         VITE_SITE_URL: ${VITE_SITE_URL:-/v1}
+        # sahifa havolalari shu manzil bilan nusxalanadi
+        VITE_PUBLIC_SITE_URL: ${VITE_PUBLIC_SITE_URL:-https://nsumt.uz}
     restart: unless-stopped
     ports:
       - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-5180}:80"

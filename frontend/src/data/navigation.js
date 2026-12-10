@@ -9,6 +9,7 @@ import {
   BookOpen,
   Images,
   Settings2,
+  FileStack,
 } from "lucide-react";
 
 export const navigation = [
@@ -62,6 +63,12 @@ export const navigation = [
     path: "/list-carousel",
     icon: Images,
     match: "carousel",
+  },
+  {
+    label: "Sahifalar",
+    path: "/list-custom-page",
+    icon: FileStack,
+    match: "custom-page",
   },
   {
     label: "Sayt ma'lumotlari",

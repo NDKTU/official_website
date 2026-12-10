@@ -70,6 +70,7 @@ const VALIDATION_MESSAGES = {
     string_type: "Matn kiriting",
     int_parsing: "Butun son kiriting",
     int_type: "Butun son kiriting",
+    string_too_short: "To'ldirish shart",
 };
 
 // Backend (FastAPI) xatosini o'qiladigan matnga aylantiradi.

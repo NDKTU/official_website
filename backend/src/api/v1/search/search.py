@@ -167,9 +167,15 @@ async def search(
     lang = lang if lang in LANGS else 'uz'
     needles = needles_for(query)
     if len(needles[0]) < 2:
-        return {"query": query, "total": 0, "counts": {t: 0 for t in TYPES}, "results": []}
+        return {"query": query, "total": 0, "counts": {t: 0 for t in TYPES}, "capped": [], "results": []}
 
     found = []  # (ball, tur tartibi, sana, natija)
+
+    capped = set()  # SQL cheklovi (PER_TYPE_LIMIT) to'lgan turlar: haqiqiy soni ko'proq bo'lishi mumkin
+
+    def note_cap(kind, rows):
+        if len(rows) >= PER_TYPE_LIMIT:
+            capped.add(kind)
 
     def add(kind, rank, item, date=None):
         found.append((rank, -TYPES.index(kind), date.timestamp() if date else 0, item))
@@ -178,6 +184,7 @@ async def search(
     rows = (await db.execute(
         select(Category).where(sql_filter(lang_columns(Category, 'name'), needles)).limit(PER_TYPE_LIMIT)
     )).scalars().all()
+    note_cap('section', rows)
     for row in rows:
         match = best_match(row, needles, lang, fields=('name',), html_fields=())
         if match:
@@ -190,6 +197,7 @@ async def search(
         select(Page, Category).outerjoin(Category, Page.category_id == Category.id)
         .where(sql_filter(lang_columns(Page, 'name', 'title', 'text'), needles)).limit(PER_TYPE_LIMIT)
     )).all()
+    note_cap('page', rows)
     for page, category in rows:
         match = best_match(page, needles, lang)
         if match and page.category_id:
@@ -203,6 +211,7 @@ async def search(
     rows = (await db.execute(
         select(Faculty).where(sql_filter(lang_columns(Faculty, 'name'), needles)).limit(PER_TYPE_LIMIT)
     )).scalars().all()
+    note_cap('faculty', rows)
     for row in rows:
         match = best_match(row, needles, lang, fields=('name',), html_fields=())
         if match:
@@ -214,6 +223,7 @@ async def search(
         select(FacultyPage, Faculty).outerjoin(Faculty, FacultyPage.faculty_id == Faculty.id)
         .where(sql_filter(lang_columns(FacultyPage, 'name', 'title', 'text'), needles)).limit(PER_TYPE_LIMIT)
     )).all()
+    note_cap('faculty', rows)
     for page, faculty in rows:
         match = best_match(page, needles, lang)
         if match and page.faculty_id:
@@ -227,6 +237,7 @@ async def search(
     rows = (await db.execute(
         select(Department).where(sql_filter(lang_columns(Department, 'name'), needles)).limit(PER_TYPE_LIMIT)
     )).scalars().all()
+    note_cap('department', rows)
     for row in rows:
         match = best_match(row, needles, lang, fields=('name',), html_fields=())
         if match:
@@ -238,6 +249,7 @@ async def search(
         select(DepartmentPage, Department).outerjoin(Department, DepartmentPage.department_id == Department.id)
         .where(sql_filter(lang_columns(DepartmentPage, 'name', 'title', 'text'), needles)).limit(PER_TYPE_LIMIT)
     )).all()
+    note_cap('department', rows)
     for page, department in rows:
         match = best_match(page, needles, lang)
         if match and page.department_id:
@@ -250,8 +262,11 @@ async def search(
     # --- Yangiliklar
     rows = (await db.execute(
         select(News).where(sql_filter(lang_columns(News, 'title', 'text'), needles))
-        .order_by(News.time.desc().nullslast()).limit(PER_TYPE_LIMIT)
+        # cheklovga avval sarlavhasida mos kelganlar tushadi, keyin eng yangilari
+        .order_by(sql_filter(lang_columns(News, 'title'), needles).desc(), News.time.desc().nullslast())
+        .limit(PER_TYPE_LIMIT)
     )).scalars().all()
+    note_cap('news', rows)
     for row in rows:
         # yangilikda "nom" yo'q: sarlavhaga mos kelish nomga mos kelish bilan teng
         match = best_match(row, needles, lang, fields=('title', 'text'))
@@ -276,5 +291,6 @@ async def search(
         "query": query,
         "total": sum(counts.values()),
         "counts": counts,
+        "capped": [kind for kind in TYPES if kind in capped],
         "results": [entry[3] for entry in found[:limit]],
     }
