@@ -35,6 +35,7 @@ import UpdateNews from "./pages/NewsPage/UpdateNews.jsx";
 import CreateCarousel from "./pages/Carousel/CreateCarousel.jsx";
 import ListCarousel from "./pages/Carousel/ListCarousel.jsx";
 import UpdateCarousel from "./pages/Carousel/UpdateCarousel.jsx";
+import SiteImages from "./pages/SiteImages/SiteImages.jsx";
 import CreateFacultyPage from "./pages/FacultyPage/CreateFacultyPage.jsx";
 import ListFacultyPage from "./pages/FacultyPage/ListFacultyPage.jsx";
 import UpdateFacultyPage from "./pages/FacultyPage/UpdateFacultyPage.jsx";
@@ -276,6 +277,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <UpdateCarousel />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/list-site-image"
+            element={
+              <ProtectedRoute>
+                <SiteImages />
               </ProtectedRoute>
             }
           />

@@ -11,7 +11,8 @@ __all__ = (
     "Apply",
     "Agency",
     "AgencyPage",
-    "Carousel"
+    "Carousel",
+    "SiteImage",
 )
 
 from .category import Category
@@ -27,3 +28,4 @@ from .apply import Apply
 from .agency import Agency
 from .agency_page import AgencyPage
 from .carousel import Carousel
+from .site_image import SiteImage
