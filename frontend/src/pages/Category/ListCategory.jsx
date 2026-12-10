@@ -5,13 +5,21 @@ import toast from "react-hot-toast";
 import {Link} from "react-router-dom";
 import {FaRegEdit} from "react-icons/fa";
 import {MdDelete} from "react-icons/md";
+import {matchesSearch, useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: ""};
 
 
 function ListCategory() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {isError, isSuccess, isLoading, data, error, refetch} = useQuery({
+    const {isLoading, data: allCategories, refetch} = useQuery({
         queryKey: ["list-category"], queryFn: GetAllCategory,
     });
+    const {filters, setFilter, reset, isActive} = useListFilters("category", INITIAL_FILTERS);
+    const data = (allCategories ?? []).filter((category) =>
+        matchesSearch(category, filters.search, ["category_name_uz", "category_name_ru", "category_name_en"])
+    );
 
     const categoryMutation = useMutation({
         mutationKey: ["delete-category"], mutationFn: DeleteCategory, onSuccess: (data) => {
@@ -45,6 +53,14 @@ function ListCategory() {
         </div>
 
         <div className="bg-white rounded-lg shadow">
+            <ListToolbar
+                search={filters.search}
+                onSearch={(value) => setFilter("search", value)}
+                placeholder="Kategoriya nomi bo'yicha qidirish (uz, ru, en)..."
+                isActive={isActive}
+                onReset={reset}
+                total={data.length}
+            />
             <div className="p-4">
                 <table className="w-full">
                     <thead>
@@ -59,7 +75,8 @@ function ListCategory() {
                     </tr>
                     </thead>
                     <tbody>
-                    {data?.map((category, index) => {
+                    {!isLoading && data.length === 0 && <EmptyRow colSpan={4} filtered={isActive}/>}
+                    {data.map((category, index) => {
                         return (<tr className="border-t" key={category?.category_id}>
                             <td className="p-3 ">{index + 1}</td>
                             <td className="p-3 ">{category?.category_name_uz}</td>

@@ -5,14 +5,20 @@ import toast from "react-hot-toast";
 import {Link} from "react-router-dom";
 import {FaRegEdit} from "react-icons/fa";
 import {MdDelete} from "react-icons/md";
-import {DeleteCategoryPage, GetAllCategoryPage} from "../../Api/CategoryPageApi.jsx";
 import {DeleteNews, GetNewsPaged} from "../../Api/NewsPageApi.jsx";
 import {usePagedQuery} from "../../hooks/usePagedQuery.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import {useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, FilterDate, FilterSelect, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: "", date_from: "", date_to: "", sort: "new"};
+const SORT_OPTIONS = [{value: "old", label: "Avval eskilari"}];
 
 function ListNewsPage() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {data, refetch, page, pageCount, total, offset, setPage} = usePagedQuery("list-news-page", GetNewsPaged);
+    const {filters, setFilter, reset, isActive, queryFilters} = useListFilters("news", INITIAL_FILTERS);
+    const {data, refetch, page, pageCount, total, offset, setPage, isFetching} =
+        usePagedQuery("list-news-page", GetNewsPaged, queryFilters);
 
     const newsPageMutation = useMutation({
         mutationKey: ["news-page-delete"],
@@ -45,13 +51,41 @@ function ListNewsPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-800">Kategoriya sahifalar</h2>
+                <h2 className="text-2xl font-bold text-gray-800">Yangiliklar</h2>
                 <Link to="/create-news-page" className="btn btn-primary">
                     Yangilik qo'shish
                 </Link>
             </div>
 
             <div className="bg-white rounded-lg shadow">
+                <ListToolbar
+                    search={filters.search}
+                    onSearch={(value) => setFilter("search", value)}
+                    placeholder="Sarlavha bo'yicha qidirish..."
+                    isActive={isActive}
+                    onReset={reset}
+                    total={total}
+                >
+                    <FilterDate
+                        label="Dan"
+                        value={filters.date_from}
+                        max={filters.date_to}
+                        onChange={(value) => setFilter("date_from", value)}
+                    />
+                    <FilterDate
+                        label="Gacha"
+                        value={filters.date_to}
+                        min={filters.date_from}
+                        onChange={(value) => setFilter("date_to", value)}
+                    />
+                    <FilterSelect
+                        label="Tartib"
+                        allLabel="Avval yangilari"
+                        value={filters.sort === "new" ? "" : filters.sort}
+                        onChange={(value) => setFilter("sort", value || "new")}
+                        options={SORT_OPTIONS}
+                    />
+                </ListToolbar>
                 <div className="p-4">
                     <table className="w-full">
                         <thead>
@@ -65,13 +99,14 @@ function ListNewsPage() {
                         </tr>
                         </thead>
                         <tbody>
+                        {!isFetching && data?.length === 0 && <EmptyRow colSpan={4} filtered={isActive}/>}
                         {data?.map((page, index) => {
                             return (
                                 <tr className="border-t" key={page?.news_id}>
                                     <td className="p-3 ">{offset + index + 1}</td>
                                     <td className="p-3 ">{page?.title_uz}</td>
                                     <td className="p-3 ">
-                                        {page?.news_time.slice(0, 10)}
+                                        {page?.news_time?.slice(0, 10)}
                                     </td>
 
 

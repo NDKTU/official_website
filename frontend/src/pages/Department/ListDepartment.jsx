@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQuery} from "@tanstack/react-query";
 
 import toast from "react-hot-toast";
 import {Link} from "react-router-dom";
@@ -8,10 +8,18 @@ import {MdDelete} from "react-icons/md";
 import {DeleteDepartment, GetDepartmentPaged} from "../../Api/DepartmentApi";
 import {usePagedQuery} from "../../hooks/usePagedQuery.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import {GetAllFaculty} from "../../Api/FacultyApi.jsx";
+import {useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, FilterSelect, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: "", faculty_id: ""};
 
 function ListDepartment() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {data, refetch, page, pageCount, total, offset, setPage} = usePagedQuery("list-department", GetDepartmentPaged);
+    const {filters, setFilter, reset, isActive, queryFilters} = useListFilters("department", INITIAL_FILTERS);
+    const {data, refetch, page, pageCount, total, offset, setPage, isFetching} =
+        usePagedQuery("list-department", GetDepartmentPaged, queryFilters);
+    const {data: faculties} = useQuery({queryKey: ["list-faculty"], queryFn: GetAllFaculty});
 
     const departmentMutation = useMutation({
         mutationKey: ["department-delete"],
@@ -51,6 +59,21 @@ function ListDepartment() {
             </div>
 
             <div className="bg-white rounded-lg shadow">
+                <ListToolbar
+                    search={filters.search}
+                    onSearch={(value) => setFilter("search", value)}
+                    placeholder="Kafedra nomi bo'yicha qidirish..."
+                    isActive={isActive}
+                    onReset={reset}
+                    total={total}
+                >
+                    <FilterSelect
+                        label="Fakultet"
+                        value={filters.faculty_id}
+                        onChange={(value) => setFilter("faculty_id", value)}
+                        options={(faculties ?? []).map((f) => ({value: String(f.faculty_id), label: f.faculty_name_uz}))}
+                    />
+                </ListToolbar>
                 <div className="p-4">
                     <table className="w-full">
                         <thead>
@@ -64,6 +87,7 @@ function ListDepartment() {
                         </tr>
                         </thead>
                         <tbody>
+                        {!isFetching && data?.length === 0 && <EmptyRow colSpan={4} filtered={isActive}/>}
                         {data?.map((kafedra, index) => {
                             return (
                                 <tr className="border-t" key={kafedra?.department_id}>

@@ -6,14 +6,22 @@ import {Link} from "react-router-dom";
 import {FaRegEdit} from "react-icons/fa";
 import {MdDelete} from "react-icons/md";
 import {mediaUrl} from "../../Api/mediaUrl.js";
+import {matchesSearch, useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: ""};
 
 
 
 function ListFaculty() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {isError, isSuccess, isLoading, data, error, refetch} = useQuery({
+    const {isLoading, data: allFaculties, refetch} = useQuery({
         queryKey: ["list-faculty"], queryFn: GetAllFaculty,
     });
+    const {filters, setFilter, reset, isActive} = useListFilters("faculty", INITIAL_FILTERS);
+    const data = (allFaculties ?? []).filter((faculty) =>
+        matchesSearch(faculty, filters.search, ["faculty_name_uz", "faculty_name_ru", "faculty_name_en"])
+    );
 
     const facultyMutation = useMutation({
         mutationKey: ["delete-faculty"], mutationFn: DeleteFaculty, onSuccess: (data) => {
@@ -47,6 +55,14 @@ function ListFaculty() {
        </div>
 
         <div className="bg-white rounded-lg shadow">
+            <ListToolbar
+                search={filters.search}
+                onSearch={(value) => setFilter("search", value)}
+                placeholder="Fakultet nomi bo'yicha qidirish (uz, ru, en)..."
+                isActive={isActive}
+                onReset={reset}
+                total={data.length}
+            />
             <div className="p-4">
                 <table className="w-full">
                     <thead>
@@ -61,7 +77,8 @@ function ListFaculty() {
                     </tr>
                     </thead>
                     <tbody>
-                    {data?.map((faculty, index) => {
+                    {!isLoading && data.length === 0 && <EmptyRow colSpan={5} filtered={isActive}/>}
+                    {data.map((faculty, index) => {
                         return (<tr className="border-t" key={faculty?.faculty_id}>
                             <td className="p-3">{index + 1}</td>
                             <td className="p-3">{faculty?.faculty_name_uz}</td>

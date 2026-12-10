@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Response
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import select, Result
 from sqlalchemy.orm import joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.base.db import get_db
 from src.models import FacultyPage, Faculty
 from src.pagination import Pagination, paginate
+from src.search import apply_search
 
 router = APIRouter()
 
@@ -39,8 +42,9 @@ async def get_faculty_pages(faculty_id: int, db: AsyncSession = Depends(get_db))
 
 @router.get('/get_all_pages')
 async def get_all_pages(
-        # faculty_id: int,
         pagination: Pagination = Depends(),
+        search: Optional[str] = Query(None, max_length=200),
+        faculty_id: Optional[int] = None,
         response: Response = None,
         db: AsyncSession = Depends(get_db)
 ):
@@ -62,6 +66,11 @@ async def get_all_pages(
                ).outerjoin(Faculty)
         .order_by(FacultyPage.order, FacultyPage.name_uz, FacultyPage.id)
     )
+    if faculty_id is not None:
+        query = query.where(FacultyPage.faculty_id == faculty_id)
+    query = apply_search(query, search,
+                         FacultyPage.name_uz, FacultyPage.name_ru, FacultyPage.name_en,
+                         FacultyPage.title_uz, FacultyPage.title_ru, FacultyPage.title_en)
     stmt = await db.execute(await paginate(db, query, pagination, response))
 
     results = stmt.fetchall()

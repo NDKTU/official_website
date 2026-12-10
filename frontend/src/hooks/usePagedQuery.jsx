@@ -2,11 +2,22 @@ import {useEffect, useState} from "react";
 import {keepPreviousData, useQuery} from "@tanstack/react-query";
 import {PAGE_LIMIT} from "../Api/pagination.jsx";
 
-export function usePagedQuery(key, fetchPage) {
+const NO_FILTERS = {};
+
+export function usePagedQuery(key, fetchPage, filters = NO_FILTERS) {
     const [page, setPage] = useState(1);
+
+    // Qidiruv yoki filtr o'zgarsa, birinchi sahifadan boshlaymiz
+    const filtersKey = JSON.stringify(filters);
+    const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
+    if (prevFiltersKey !== filtersKey) {
+        setPrevFiltersKey(filtersKey);
+        setPage(1);
+    }
+
     const query = useQuery({
-        queryKey: [key, page],
-        queryFn: () => fetchPage(page),
+        queryKey: [key, page, filters],
+        queryFn: () => fetchPage(page, filters),
         placeholderData: keepPreviousData,
     });
 

@@ -31,8 +31,8 @@ export const GetAllCategoryPage = async () => {
     const allCategoryPage = await axiosInstance.get(`${API_URL}/page/get_pages`);
     return allCategoryPage.data;
 };
-export const GetCategoryPagePaged = (page) =>
-    getPaged(axiosInstance, `${API_URL}/page/get_pages`, page);
+export const GetCategoryPagePaged = (page, filters) =>
+    getPaged(axiosInstance, `${API_URL}/page/get_pages`, page, filters);
 export const DeleteCategoryPage = async (categoryPageId) => {
     const CategoryPage = await axiosInstance.delete(
         `${API_URL}/page/delete_page/${categoryPageId}`

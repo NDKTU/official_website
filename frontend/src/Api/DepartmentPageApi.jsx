@@ -26,8 +26,8 @@ export const GetAllDepartmentPage = async () => {
     const response = await axiosInstance.get(`${API_URL}/department_page/get_all_pages`);
     return response.data;
 };
-export const GetDepartmentPagePaged = (page) =>
-    getPaged(axiosInstance, `${API_URL}/department_page/get_all_pages`, page);
+export const GetDepartmentPagePaged = (page, filters) =>
+    getPaged(axiosInstance, `${API_URL}/department_page/get_all_pages`, page, filters);
 export const DeleteDepartmentPage = async (departmentPageId) => {
     const response = await axiosInstance.delete(
         `${API_URL}/department_page/delete_page/${departmentPageId}`

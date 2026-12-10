@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQuery} from "@tanstack/react-query";
 
 import toast from "react-hot-toast";
 import {Link} from "react-router-dom";
@@ -8,10 +8,18 @@ import {MdDelete} from "react-icons/md";
 import {DeleteCategoryPage, GetCategoryPagePaged} from "../../Api/CategoryPageApi.jsx";
 import {usePagedQuery} from "../../hooks/usePagedQuery.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import {GetAllCategory} from "../../Api/CategoryApi.jsx";
+import {useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, FilterSelect, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: "", category_id: ""};
 
 function ListCategoryPage() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {data, refetch, page, pageCount, total, offset, setPage} = usePagedQuery("list-category-page", GetCategoryPagePaged);
+    const {filters, setFilter, reset, isActive, queryFilters} = useListFilters("category-page", INITIAL_FILTERS);
+    const {data, refetch, page, pageCount, total, offset, setPage, isFetching} =
+        usePagedQuery("list-category-page", GetCategoryPagePaged, queryFilters);
+    const {data: categories} = useQuery({queryKey: ["list-category"], queryFn: GetAllCategory});
 
     const categoryPageMutation = useMutation({
         mutationKey: ["category-page-delete"],
@@ -51,6 +59,21 @@ function ListCategoryPage() {
             </div>
 
             <div className="bg-white rounded-lg shadow">
+                <ListToolbar
+                    search={filters.search}
+                    onSearch={(value) => setFilter("search", value)}
+                    placeholder="Sahifa nomi yoki sarlavhasi bo'yicha qidirish..."
+                    isActive={isActive}
+                    onReset={reset}
+                    total={total}
+                >
+                    <FilterSelect
+                        label="Kategoriya"
+                        value={filters.category_id}
+                        onChange={(value) => setFilter("category_id", value)}
+                        options={(categories ?? []).map((c) => ({value: String(c.category_id), label: c.category_name_uz}))}
+                    />
+                </ListToolbar>
                 <div className="p-4">
                     <table className="w-full">
                         <thead>
@@ -65,6 +88,7 @@ function ListCategoryPage() {
                         </tr>
                         </thead>
                         <tbody>
+                        {!isFetching && data?.length === 0 && <EmptyRow colSpan={5} filtered={isActive}/>}
                         {data?.map((page, index) => {
                             return (
                                 <tr className="border-t" key={page?.page_id}>

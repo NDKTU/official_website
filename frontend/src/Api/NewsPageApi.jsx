@@ -10,8 +10,8 @@ export const GetAllNews = async () => {
     const response = await axios.get(`${API_URL}/news/get_news`);
     return response.data;
 };
-export const GetNewsPaged = (page) =>
-    getPaged(axios, `${API_URL}/news/get_news`, page);
+export const GetNewsPaged = (page, filters) =>
+    getPaged(axios, `${API_URL}/news/get_news`, page, filters);
 
 export const CreateNewsApi = async (newsData) => {
     console.log(newsData);

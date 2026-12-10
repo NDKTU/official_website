@@ -31,8 +31,8 @@ const multipart = {
     },
 };
 
-export const GetCarouselsPaged = (page) =>
-    getPaged(axios, `${API_URL}/carousel/get_carousels`, page);
+export const GetCarouselsPaged = (page, filters) =>
+    getPaged(axios, `${API_URL}/carousel/get_carousels`, page, filters);
 
 export const CreateCarouselApi = async (carouselData) => {
     const response = await axiosInstance.post(

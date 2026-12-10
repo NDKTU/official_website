@@ -1,15 +1,20 @@
-from fastapi import APIRouter, Depends, Response
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.base.db import get_db
 from src.models import Page, Category
 from src.pagination import Pagination, paginate
+from src.search import apply_search
 
 router = APIRouter()
 
 
 @router.get('/get_pages')
 async def get_page(pagination: Pagination = Depends(),
+                   search: Optional[str] = Query(None, max_length=200),
+                   category_id: Optional[int] = None,
                    response: Response = None,
                    db: AsyncSession = Depends(get_db)):
     query = (
@@ -30,6 +35,11 @@ async def get_page(pagination: Pagination = Depends(),
                ).outerjoin(Category)
         .order_by(Page.order, Page.name_uz, Page.id)
     )
+    if category_id is not None:
+        query = query.where(Page.category_id == category_id)
+    query = apply_search(query, search,
+                         Page.name_uz, Page.name_ru, Page.name_en,
+                         Page.title_uz, Page.title_ru, Page.title_en)
     stmt = await db.execute(await paginate(db, query, pagination, response))
 
     results = stmt.fetchall()

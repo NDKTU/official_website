@@ -8,11 +8,22 @@ import {MdDelete} from "react-icons/md";
 import {DeleteCarousel, GetCarouselsPaged} from "../../Api/CarouselApi.jsx";
 import {usePagedQuery} from "../../hooks/usePagedQuery.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import {useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, FilterSelect, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: "", more: ""};
+const MORE_OPTIONS = [
+    {value: "link", label: "Tashqi havolali"},
+    {value: "text", label: "Ichki sahifali"},
+    {value: "none", label: "\"Batafsil\"siz"},
+];
 import {mediaUrl} from "../../Api/mediaUrl.js";
 
 function ListCarousel() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {data, refetch, page, pageCount, total, offset, setPage} = usePagedQuery("list-carousel", GetCarouselsPaged);
+    const {filters, setFilter, reset, isActive, queryFilters} = useListFilters("carousel", INITIAL_FILTERS);
+    const {data, refetch, page, pageCount, total, offset, setPage, isFetching} =
+        usePagedQuery("list-carousel", GetCarouselsPaged, queryFilters);
 
     const carouselMutation = useMutation({
         mutationKey: ["carousel-delete"],
@@ -52,6 +63,22 @@ function ListCarousel() {
             </div>
 
             <div className="bg-white rounded-lg shadow">
+                <ListToolbar
+                    search={filters.search}
+                    onSearch={(value) => setFilter("search", value)}
+                    placeholder="Sarlavha yoki kichik sarlavha bo'yicha qidirish..."
+                    isActive={isActive}
+                    onReset={reset}
+                    total={total}
+                >
+                    <FilterSelect
+                        label="Batafsil"
+                        allLabel="Batafsil: barchasi"
+                        value={filters.more}
+                        onChange={(value) => setFilter("more", value)}
+                        options={MORE_OPTIONS}
+                    />
+                </ListToolbar>
                 <div className="p-4">
                     <table className="w-full">
                         <thead>
@@ -66,6 +93,7 @@ function ListCarousel() {
                         </tr>
                         </thead>
                         <tbody>
+                        {!isFetching && data?.length === 0 && <EmptyRow colSpan={5} filtered={isActive}/>}
                         {data?.map((slide, index) => {
                             return (
                                 <tr className="border-t" key={slide?.carousel_id}>

@@ -1,15 +1,23 @@
-from fastapi import APIRouter, Depends, Response
-from sqlalchemy import select
+from datetime import date
+from typing import Literal, Optional
+
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.base.db import get_db
 from src.models import News
 from src.pagination import Pagination, paginate
+from src.search import apply_search
 
 router = APIRouter()
 
 @router.get('/get_news')
 async def get_news(pagination: Pagination = Depends(),
+                   search: Optional[str] = Query(None, max_length=200),
+                   date_from: Optional[date] = None,
+                   date_to: Optional[date] = None,
+                   sort: Literal['new', 'old'] = 'new',
                    response: Response = None,
                    db: AsyncSession = Depends(get_db)):
     query = (
@@ -24,8 +32,13 @@ async def get_news(pagination: Pagination = Depends(),
             News.time.label('news_time'),
             News.photo.label('photo')
         )
-        .order_by(News.id.desc())
+        .order_by(News.id.desc() if sort == 'new' else News.id.asc())
     )
+    if date_from is not None:
+        query = query.where(func.date(News.time) >= date_from)
+    if date_to is not None:
+        query = query.where(func.date(News.time) <= date_to)
+    query = apply_search(query, search, News.title_uz, News.title_ru, News.title_en)
     stmt = await db.execute(await paginate(db, query, pagination, response))
     results = stmt.fetchall()
 

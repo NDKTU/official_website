@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQuery} from "@tanstack/react-query";
 
 import toast from "react-hot-toast";
 import {Link} from "react-router-dom";
@@ -8,10 +8,33 @@ import {MdDelete} from "react-icons/md";
 import {DeleteDepartmentPage, GetDepartmentPagePaged} from "../../Api/DepartmentPageApi.jsx";
 import {usePagedQuery} from "../../hooks/usePagedQuery.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import {GetAllFaculty} from "../../Api/FacultyApi.jsx";
+import {GetAllDepartment} from "../../Api/DepartmentApi.jsx";
+import {useListFilters} from "../../hooks/useListFilters.jsx";
+import {EmptyRow, FilterSelect, ListToolbar} from "../../components/ListToolbar.jsx";
+
+const INITIAL_FILTERS = {search: "", faculty_id: "", department_id: ""};
 
 function ListDepartmentPage() {
     const [isModalOpen, setIsModalOpen] = useState(null);
-    const {data, refetch, page, pageCount, total, offset, setPage} = usePagedQuery("list-department-page", GetDepartmentPagePaged);
+    const {filters, setFilter, setFilters, reset, isActive, queryFilters} = useListFilters("department-page", INITIAL_FILTERS);
+    const {data, refetch, page, pageCount, total, offset, setPage, isFetching} =
+        usePagedQuery("list-department-page", GetDepartmentPagePaged, queryFilters);
+    const {data: faculties} = useQuery({queryKey: ["list-faculty"], queryFn: GetAllFaculty});
+    const {data: departments} = useQuery({queryKey: ["list-department"], queryFn: GetAllDepartment});
+
+    // Fakultet tanlansa, kafedralar ro'yxatida faqat shu fakultetnikilar qoladi
+    const departmentOptions = (departments ?? [])
+        .filter((d) => !filters.faculty_id || String(d.faculty_id) === filters.faculty_id)
+        .map((d) => ({value: String(d.department_id), label: d.department_name_uz}));
+
+    const changeFaculty = (facultyId) => {
+        setFilters((prev) => {
+            const department = (departments ?? []).find((d) => String(d.department_id) === prev.department_id);
+            const keepDepartment = !facultyId || (department && String(department.faculty_id) === facultyId);
+            return {...prev, faculty_id: facultyId, department_id: keepDepartment ? prev.department_id : ""};
+        });
+    };
 
     const departmentPageMutation = useMutation({
         mutationKey: ["department-page-delete"],
@@ -51,6 +74,27 @@ function ListDepartmentPage() {
             </div>
 
             <div className="bg-white rounded-lg shadow">
+                <ListToolbar
+                    search={filters.search}
+                    onSearch={(value) => setFilter("search", value)}
+                    placeholder="Sahifa nomi yoki sarlavhasi bo'yicha qidirish..."
+                    isActive={isActive}
+                    onReset={reset}
+                    total={total}
+                >
+                    <FilterSelect
+                        label="Fakultet"
+                        value={filters.faculty_id}
+                        onChange={changeFaculty}
+                        options={(faculties ?? []).map((f) => ({value: String(f.faculty_id), label: f.faculty_name_uz}))}
+                    />
+                    <FilterSelect
+                        label="Kafedra"
+                        value={filters.department_id}
+                        onChange={(value) => setFilter("department_id", value)}
+                        options={departmentOptions}
+                    />
+                </ListToolbar>
                 <div className="p-4">
                     <table className="w-full">
                         <thead>
@@ -65,6 +109,7 @@ function ListDepartmentPage() {
                         </tr>
                         </thead>
                         <tbody>
+                        {!isFetching && data?.length === 0 && <EmptyRow colSpan={5} filtered={isActive}/>}
                         {data?.map((page, index) => {
                             return (
                                 <tr className="border-t" key={page?.id}>
